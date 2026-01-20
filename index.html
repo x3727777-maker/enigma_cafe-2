@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="icon" href="favicon.png" type="image/png">
+  <title>Энигма — Меню</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #111111;
+      --bg: #f8f8f8;
+      --card: #ffffff;
+      --text: #111111;
+      --text-light: #666666;
+      --border: #eeeeee;
+      --accent: #d9d9d9;
+      --price-color: #2977a4;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+      -webkit-tap-highlight-color: transparent; 
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: url('https://i.postimg.cc/TwZYjWbM/FON.png') repeat;
+      background-size: 300px;
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 140px;
+      line-height: 1.45;
+    }
+
+    body.modal-open { 
+      overflow: hidden; 
+      height: 100dvh; 
+    }
+
+    /* ФИКСИРОВАННАЯ КНОПКА КОРЗИНЫ СПРАВА */
+    .cart-fixed {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-fixed-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      z-index: 101;
+    }
+
+    .cart-fixed-btn:hover {
+      background: #000;
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+    .cart-fixed-badge {
+      background: #ff4d4d;
+      color: white;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      border: 2px solid white;
+    }
+
+    /* Кнопка перехода в корзину (оригинальная, теперь скрыта) */
+    .cart-button-container {
+      display: none;
+    }
+
+    header {                                   
+      height: 185px;
+      background: url('https://i.postimg.cc/Wzv9QSRM/zastavka-3.png') center/cover no-repeat;
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.0));
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .logo {
+      max-width: 200px;
+      width: 50%;
+      height: auto;
+      filter: drop-shadow(0 4px 16px rgba(0,0,0,0.5));
+      margin-bottom: 23px;
+    }
+
+    .hero-content p {        
+      margin-top: -25px;
+      font-size: 12px;
+      color: white;
+      letter-spacing: 0.15em;
+      text-transform: none;
+      font-weight: 500;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 10px 24px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .menu-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-family: 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #000;
+      margin: 0 0 5px 0;
+      padding-bottom: 12px;
+      text-align: center;
+      border-bottom: 2px solid var(--accent);
+      line-height: 1.3;
+    }
+
+    .main-title {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 1px;
+    }
+
+    .subtitle {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: #555;
+      letter-spacing: 0.1px;
+      text-transform: none;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 5px 0;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar { 
+      display: none; 
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 12px 22px;
+      border-radius: 50px;
+      background: white;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 13.5px;
+      color: #444;
+      cursor: pointer;
+      transition: all 0.28s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: #white;
+      color: #000000;
+      border-color: #000000;
+      box-shadow: 0 0px 1px rgba(0,0,0,0.12);
+    }
+
+    /* ОБНОВЛЕННЫЕ КАРТОЧКИ - НОВЫЙ ДИЗАЙН */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    /* === КАРТОЧКА === */
+    .card {
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .card:hover { 
+      transform: translateY(-4px); 
+      box-shadow: 0 15px 35px rgba(0,0,0,0.12); 
+    }
+
+    /* === ФОТО === */
+    .card-img-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 3.5;  /* ЗДЕСЬ ААААААААААААААААААА 3 / 3.5 - примерно на 12.5% короче, 3 / 3.2 - примерно на 20% короче, 3 / 3 - на 25% короче (квадрат) */
+      overflow: hidden;
+      background: #f5f5f5;
+      flex-shrink: 0;
+    }
+
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    /* === БЕЙДЖ "ДОБАВКИ" === */
+    .add-options-btn {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      letter-spacing: .04em;
+      border: none;
+      cursor: pointer;
+      z-index: 2;
+      transition: all 0.2s ease;
+      backdrop-filter: none;
+      font-weight: 500;
+    }
+
+    .add-options-btn:hover {
+      background: rgba(0,0,0,0.85);
+      transform: translateY(-1px);
+    }
+
+    /* === КОНТЕНТ === */
+    .card-body { 
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    /* Заголовок + вес */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: #000;
+      margin: 0;
+      flex: 1;
+    }
+
+    .weight {
+      font-size: 14px;
+      color: #9b9b9b;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    /* Описание */
+    .desc { 
+      font-size: 14px;
+      color: #7a7a7a;
+      line-height: 1.4;
+      margin: 6px 0 8px 0;
+      flex-grow: 1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 36px;
+    }
+
+    /* Низ карточки */
+    .card-footer { 
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid #f0f0f0;
+      min-height: 42px;
+    }
+
+    /* Цена */
+    .price { 
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--price-color);
+      line-height: 1;
+    }
+
+    /* Кнопка */
+    .add-btn {
+      border: none;
+      background: #f0f0f0;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .2s;
+      color: #000;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      background: #e0e0e0;
+      transform: translateY(-1px);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* МОДАЛЬНОЕ ОКНО (остается без изменений) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active { 
+      display: flex; 
+    }
+
+    .modal-content {
+      background: white;
+      width: 92%;
+      max-width: 560px;
+      border-radius: 24px;
+      padding: 28px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* КРЕСТИК ДЛЯ ЗАКРЫТИЯ МОДАЛЬНОГО ОКНА */
+    .modal-close-x {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: #f0f0f0;
+      border-radius: 50%;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      color: #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .modal-close-x:hover {
+      background: #e0e0e0;
+      color: #000;
+      transform: scale(1.1);
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .modal-weight {
+      font-size: 14px;
+      color: #777;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .modal-weight-number {
+      font-weight: 500;
+    }
+
+    .modal-weight-unit {
+      color: #777;
+    }
+
+    #modal-desc {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+
+    /* СЕКЦИЯ ВЫБОРА ВАРИАНТОВ ПРИГОТОВЛЕНИЯ */
+    .preparation-section {
+      margin: 20px 0;
+      padding: 16px;
+      background: #fafafa;
+      border-radius: 12px;
+    }
+
+    .preparation-title {
+      display: block;
+      margin-bottom: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .preparation-options {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preparation-option {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+    }
+
+    .preparation-option:hover {
+      border-color: var(--primary);
+      background: #f8f8f8;
+    }
+
+    .preparation-option.selected {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .toppings-section { 
+      margin: 24px 0; 
+      padding: 20px; 
+      background: #fafafa; 
+      border-radius: 16px; 
+    }
+
+    .toppings-title {
+      display: block;
+      margin-bottom: 15px;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .topping-item { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      padding: 12px 0; 
+      border-bottom: 1px solid #eee; 
+      cursor: pointer;
+    }
+
+    .topping-item:last-child { 
+      border-bottom: none; 
+    }
+
+    .topping-item label { 
+      display: flex; 
+      align-items: center; 
+      gap: 12px; 
+      cursor: pointer; 
+      font-size: 15px;
+      width: 100%;
+    }
+
+    .topping-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .topping-weight {
+      color: #777;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .modal-price { 
+      font-size: 32px; 
+      font-weight: bold; 
+      color: var(--price-color);
+      text-align: center; 
+      margin: 24px 0 28px; 
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .modal-btn {
+      padding: 14px 36px;
+      border-radius: 18px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      min-width: 160px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .modal-btn.close {
+      background: #f0f0f0;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .modal-btn.close:hover {
+      background: #e0e0e0;
+      transform: translateY(-2px);
+    }
+
+    .modal-btn.add {
+      background: var(--primary);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(17,17,17,0.25);
+    }
+
+    .modal-btn.add:hover {
+      background: #000;
+      transform: translateY(-2px);
+    }
+
+    /* ФИКСИРОВАННАЯ КНОПКА КОРЗИНЫ СПРАВА */
+.cart-fixed {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-fixed-btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+  z-index: 101;
+}
+
+.cart-fixed-btn:hover {
+  background: #000;
+  transform: scale(1.05);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+.cart-fixed-badge {
+  background: #ff4d4d;
+  color: white;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  border: 2px solid white;
+}
+
+/* Кнопка перехода в корзину (оригинальная, теперь скрыта) */
+.cart-button-container {
+  display: none;
+}
+
+/* Для мобильных устройств */
+@media (max-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+  
+  .card-img-wrapper {
+    aspect-ratio: 3 / 4; /* НА МОБИЛЬНЫХ ВЫШЕ (оригинальная пропорция) */
+  }
+  
+  .title {
+    font-size: 17px;
+  }
+  
+  .desc {
+    font-size: 13.5px;
+    min-height: 34px;
+  }
+  
+  .price {
+    font-size: 18px;
+  }
+  
+  .add-btn {
+    padding: 8px 14px;
+    font-size: 13px;
+    min-height: 32px;
+  }
+
+  .add-options-btn {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+
+  /* КОРЗИНА НА МОБИЛЬНЫХ - ВВЕРХУ СПРАВА */
+  .cart-fixed {
+    display: flex; /* ПОКАЗЫВАЕМ */
+    position: fixed;
+    top: 60px;                                  /* ← ЭТО РЕГУЛИРУЕТ ВЫСОТУ */
+    right: 15px;
+    transform: none; /* УБИРАЕМ transform: translateY(-50%) */
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cart-fixed-btn {
+    background: rgba(17, 17, 17, 0.75); /* ПРОЗРАЧНОСТЬ 75% */
+    color: white;
+    border: none;
+    width: 50px; /* НЕМНОГО МЕНЬШЕ */
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    z-index: 101;
+    backdrop-filter: blur(4px); /* ЛЕГКОЕ РАЗМЫТИЕ */
+  }
+
+  .cart-fixed-btn:hover {
+    background: rgba(0, 0, 0, 0.85);
+    transform: scale(1.05);
+  }
+
+  .cart-fixed-badge {
+    background: #ff4d4d;
+    color: white;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+  }
+
+  /* ПЛАВАЮЩАЯ КОРЗИНА ВНИЗУ - СКРЫВАЕМ */
+  .floating-cart {
+    display: none !important;
+  }
+
+  /* ... остальной код без изменений ... */
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  
+  .card {
+    max-width: 100%;
+  }
+  
+  .card-img-wrapper {
+    aspect-ratio: 3 / 4;         /* ЗДЕСЬ НА ТЕЛЕФОН ДЕЛАТЬ ПРОПОРЦИИ КАРТОЧЕК МОБИЛЬНЫХ ВЫШЕ */
+  }
+  
+  .card-body {
+    padding: 14px;
+  }
+  
+  .title {
+    font-size: 16px;
+  }
+  
+  .weight {
+    font-size: 13px;
+  }
+  
+  .desc {
+    font-size: 13px;
+    min-height: 32px;
+  }
+
+  /* КОРЗИНА НА МАЛЕНЬКИХ ЭКРАНАХ */
+  .cart-fixed {
+    top: 85px;
+    right: 12px;
+  }
+
+  .cart-fixed-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .floating-cart {
+    display: none !important;
+  }
+
+  /* ... остальной код без изменений ... */
+}
+    }
+  </style>
+</head>
+<body>
+  <!-- ФИКСИРОВАННАЯ КНОПКА КОРЗИНЫ -->
+  <div class="cart-fixed">
+    <button class="cart-fixed-btn" onclick="window.location.href='cart.html'">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="9" cy="21" r="1"></circle>
+        <circle cx="20" cy="21" r="1"></circle>
+        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+      </svg>
+      <span class="cart-fixed-badge" id="cart-fixed-badge">0</span>
+    </button>
+  </div>
+
+  <!-- ПЛАВАЮЩАЯ КОРЗИНА ДЛЯ МОБИЛЬНЫХ -->
+  <div class="floating-cart" id="floating-cart">
+    <div class="floating-cart-content">
+      <div class="floating-cart-info">
+        <div class="floating-cart-title">Корзина</div>
+        <div class="floating-cart-total" id="floating-cart-total">0 ₽</div>
+      </div>
+      <button class="floating-cart-btn" onclick="window.location.href='cart.html'">
+        Перейти
+        <span class="floating-cart-badge" id="floating-cart-badge">0</span>
+      </button>
+    </div>
+  </div>
+
+  <header>
+    <div class="hero-content">
+      <img src="https://i.postimg.cc/nzYCTGgD/ГОТОВО_ЭНИГМА_белая.png" alt="Энигма" class="logo" loading="lazy">
+      <p>Авторская кухня из локальных продуктов</p>
+    </div>
+  </header>
+
+  <div class="container">
+    <main>
+      <div class="menu-container">
+        <!-- 1. Завтраки -->
+        <div>
+          <h2 class="section-title">
+            <span class="main-title">Завтраки</span>
+            <span class="subtitle">с 8:00 до 17:00</span>
+          </h2>
+          <nav class="tabs">
+            <button class="tab-btn active" data-category="ALL">Все блюда</button>
+            <button class="tab-btn" data-category="KASHA">Каши</button>
+            <button class="tab-btn" data-category="EGGS">Яйца</button>
+            <button class="tab-btn" data-category="BLINI">Блины/Тосты</button>
+            <button class="tab-btn" data-category="DRANIKI">Драники</button>
+            <button class="tab-btn" data-category="SYRN">Сырники/Вареники</button>
+            <button class="tab-btn" data-category="SALAD">Салаты</button>
+            <button class="tab-btn" data-category="SETS">Сеты</button>
+            <button class="tab-btn" data-category="SANDWICH">Сэндвичи</button>
+          </nav>
+        </div>
+
+        <!-- 2. Основное меню -->
+        <div>
+          <h2 class="section-title">
+            <span class="main-title">Основное меню</span>
+            <span class="subtitle">с 12:00 до 23:00</span>
+          </h2>
+          <nav class="tabs">
+            <button class="tab-btn" data-category="STARTERS">Стартеры</button>
+            <button class="tab-btn" data-category="SALADS">Салаты</button>
+            <button class="tab-btn" data-category="SOUPS">Супы</button>
+            <button class="tab-btn" data-category="HOT">Горячее</button>
+            <button class="tab-btn" data-category="GRILL">Гриль</button>
+            <button class="tab-btn" data-category="DESSERTS">Десерты</button>
+          </nav>
+        </div>
+
+        <!-- 3. Кофейная классика -->
+        <div>
+          <h2 class="section-title">
+            <span class="main-title">Кофейная классика</span>
+          </h2>
+          <nav class="tabs">
+            <button class="tab-btn" data-category="COFFEE">Кофе</button>
+            <button class="tab-btn" data-category="COFFEE_DRINKS">Кофейные напитки</button>
+            <button class="tab-btn" data-category="MATCHA">Матча</button>
+            <button class="tab-btn" data-category="TEA_CLASSIC">Чайная классика</button>
+            <button class="tab-btn" data-category="SMOOTHIE">Смузи / Милк-шейк</button>
+            <button class="tab-btn" data-category="LEMONADE">Лимонады</button>
+            <button class="tab-btn" data-category="DRINKS">Напитки</button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Кнопка перехода в корзину (для мобильных - теперь скрыта, заменена плавающей) -->
+      <div class="cart-button-container" style="display: none;">
+        <a href="cart.html" class="cart-link">
+          <span>Перейти в корзину</span>
+          <span class="cart-badge" id="cart-badge">0</span>
+        </a>
+      </div>
+
+      <div class="grid" id="menu-grid"></div>
+    </main>
+  </div>
+
+  <!-- Модальное окно для блюд -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content">
+      <!-- Крестик для закрытия модального окна -->
+      <button class="modal-close-x" id="modal-close-x">×</button>
+      
+      <h2 class="modal-title" id="modal-title"></h2>
+      <div class="modal-weight" id="modal-weight">
+        <span class="modal-weight-number" id="base-weight">0</span>
+        <span class="modal-weight-unit">г</span>
+        <span id="added-weight" style="color:#999;font-size:14px;"></span>
+      </div>
+      <p id="modal-desc"></p>
+
+      <!-- Секция выбора способа приготовления -->
+      <div class="preparation-section" id="preparation-section">
+        <strong class="preparation-title">Способ приготовления:</strong>
+        <div class="preparation-options" id="preparation-options"></div>
+      </div>
+
+      <!-- Секция добавок -->
+      <div class="toppings-section" id="toppings-section">
+        <strong class="toppings-title">Добавить к блюду:</strong>
+        <div id="toppings-list"></div>
+      </div>
+
+      <div class="modal-price" id="modal-price">0 ₽</div>
+
+      <div class="modal-actions">
+        <button class="modal-btn close" id="modal-close-btn">ЗАКРЫТЬ</button>
+        <button id="modal-add-btn" class="modal-btn add">В КОРЗИНУ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Подключаем файл с данными меню -->
+  <script src="menu-data.js"></script>
+  
+  <!-- Основная логика -->
+  <script>
+(() => {
+  'use strict';
+
+  const RUB = new Intl.NumberFormat('ru-RU', {
+    style: 'currency',
+    currency: 'RUB',
+    maximumFractionDigits: 0
+  });
+
+  // Ключ для localStorage
+  const CART_STORAGE_KEY = 'enigma_cart';
+
+  let currentItem = null;
+  let selectedToppings = [];
+  let selectedPreparation = null;
+
+  const els = {
+    grid: document.getElementById('menu-grid'),
+    cartBadge: document.getElementById('cart-badge'),
+    cartFixedBadge: document.getElementById('cart-fixed-badge'),
+    modal: document.getElementById('modal-overlay'),
+    modalCloseX: document.getElementById('modal-close-x'),
+    modalTitle: document.getElementById('modal-title'),
+    modalDesc: document.getElementById('modal-desc'),
+    modalPrice: document.getElementById('modal-price'),
+    modalAdd: document.getElementById('modal-add-btn'),
+    toppingsList: document.getElementById('toppings-list'),
+    toppingsSection: document.getElementById('toppings-section'),
+    preparationSection: document.getElementById('preparation-section'),
+    preparationOptions: document.getElementById('preparation-options'),
+    modalCloseBtn: document.getElementById('modal-close-btn'),
+    baseWeight: document.getElementById('base-weight'),
+    addedWeight: document.getElementById('added-weight'),
+    floatingCart: document.getElementById('floating-cart'),
+    floatingCartTotal: document.getElementById('floating-cart-total'),
+    floatingCartBadge: document.getElementById('floating-cart-badge')
+  };
+
+  // Проверяем, загрузились ли данные меню
+  if (typeof window.menuData === 'undefined') {
+    console.error('menuData не загружена! Проверьте файл menu-data.js');
+    els.grid.innerHTML = '<p style="text-align:center;color:#666;padding:40px;">Ошибка загрузки меню</p>';
+    return;
+  }
+
+  // Проверяем, загрузились ли добавки
+  if (typeof window.toppings === 'undefined') {
+    console.warn('toppings не загружены!');
+    window.toppings = {};
+  }
+
+  // Функция загрузки корзины из localStorage
+  function loadCart() {
+    const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+    return savedCart ? JSON.parse(savedCart) : [];
+  }
+
+  // Функция сохранения корзины в localStorage
+  function saveCart(cart) {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  }
+
+  // Функция для показа уведомлений
+  function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: ${type === 'success' ? '#4CAF50' : '#ff4d4d'};
+      color: white;
+      padding: 12px 24px;
+      border-radius: 12px;
+      z-index: 2000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      font-weight: 500;
+      font-size: 14px;
+      animation: slideIn 0.3s ease;
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+      notification.style.animation = 'slideOut 0.3s ease forwards';
+      setTimeout(() => document.body.removeChild(notification), 300);
+    }, 2000);
+    
+    // Добавляем стили для анимации
+    if (!document.querySelector('#notification-styles')) {
+      const style = document.createElement('style');
+      style.id = 'notification-styles';
+      style.textContent = `
+        @keyframes slideIn {
+          from { transform: translateX(100%); opacity: 0; }
+          to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOut {
+          from { transform: translateX(0); opacity: 1; }
+          to { transform: translateX(100%); opacity: 0; }
+        }
+      `;
+      document.head.appendChild(style);
+    }
+  }
+
+  // Функция обновления бейджа корзины
+  function updateCartBadge() {
+    try {
+      const cart = loadCart();
+      const validItems = cart.filter(item => item && item.id);
+      const count = validItems.length;
+      const total = validItems.reduce((sum, item) => sum + (item.finalPrice || item.price), 0);
+      
+      els.cartBadge.textContent = count;
+      els.cartFixedBadge.textContent = count;
+      els.floatingCartBadge.textContent = count;
+      els.floatingCartTotal.textContent = RUB.format(total);
+    } catch (error) {
+      console.error('Ошибка при обновлении бейджа:', error);
+      els.cartBadge.textContent = '0';
+      els.cartFixedBadge.textContent = '0';
+      els.floatingCartBadge.textContent = '0';
+      els.floatingCartTotal.textContent = '0 ₽';
+    }
+  }
+
+  function formatPrice(n) { 
+    return RUB.format(n); 
+  }
+
+   function renderMenu(category = 'ALL') {
+    els.grid.innerHTML = '';
+
+    const filtered = category === 'ALL' 
+      ? window.menuData 
+      : window.menuData.filter(item => item.category === category);
+
+    if (filtered.length === 0) {
+      els.grid.innerHTML = '<p style="text-align:center;color:#666;padding:40px;grid-column:1/-1;">Блюда не найдены</p>';
+      return;
+    }
+
+    filtered.forEach(item => {
+      const hasToppings = window.toppings[item.category] && window.toppings[item.category].length > 0;
+      
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = item.id;
+
+      card.innerHTML = `
+        <div class="card-img-wrapper">
+          <img src="${item.img}" alt="${item.title}" loading="lazy">
+          ${hasToppings ? '<button class="add-options-btn">ДОБАВКИ</button>' : ''}
+        </div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="title">${item.title}</div>
+            <div class="weight">${item.weight}</div>
+          </div>
+          <div class="desc">${item.desc || '—'}</div>
+          <div class="card-footer">
+            <div class="price">${formatPrice(item.price)}</div>
+            <button class="add-btn" data-action="add-direct">В КОРЗИНУ</button>
+          </div>
+        </div>
+      `;
+
+      els.grid.appendChild(card);
+    });
+  }
+
+  function openModal(item) {
+    currentItem = item;
+    selectedToppings = [];
+    selectedPreparation = null;
+
+    els.modalTitle.textContent = item.title;
+    
+    // Обновляем вес в одну строку
+    const weightMatch = item.weight?.match(/(\d+)/);
+    const weightNumber = weightMatch ? weightMatch[1] : '—';
+    els.baseWeight.textContent = weightNumber;
+    els.addedWeight.textContent = '';
+
+    els.modalDesc.textContent = item.desc || 'Вкусное и полезное блюдо';
+
+    // Рендерим опции приготовления, если есть "на воде / на молоке" в описании
+    renderPreparationOptions(item.desc);
+    
+    // Рендерим добавки
+    renderToppings(item.category);
+    
+    updateModalPrice();
+    updateModalWeight();
+
+    els.modal.classList.add('active');
+    document.body.classList.add('modal-open');
+  }
+
+  function closeModal() {
+    els.modal.classList.remove('active');
+    document.body.classList.remove('modal-open');
+    currentItem = null;
+    selectedToppings = [];
+    selectedPreparation = null;
+  }
+
+  function renderPreparationOptions(desc) {
+    if (desc && desc.includes('на воде / на молоке')) {
+      els.preparationSection.style.display = 'block';
+      els.preparationOptions.innerHTML = `
+        <div class="preparation-option" data-type="water">На воде</div>
+        <div class="preparation-option" data-type="milk">На молоке</div>
+      `;
+      
+      // Добавляем обработчики кликов на опции
+      els.preparationOptions.querySelectorAll('.preparation-option').forEach(option => {
+        option.addEventListener('click', () => {
+          els.preparationOptions.querySelectorAll('.preparation-option').forEach(opt => {
+            opt.classList.remove('selected');
+          });
+          option.classList.add('selected');
+          selectedPreparation = option.dataset.type;
+          updateModalPrice();
+        });
+      });
+      
+      // Выбираем первую опцию по умолчанию
+      const firstOption = els.preparationOptions.querySelector('.preparation-option');
+      if (firstOption) {
+        firstOption.classList.add('selected');
+        selectedPreparation = firstOption.dataset.type;
+      }
+    } else {
+      els.preparationSection.style.display = 'none';
+    }
+  }
+
+  function renderToppings(category) {
+    const available = window.toppings[category] || [];
+    
+    if (available.length === 0) {
+      els.toppingsSection.style.display = 'none';
+      return;
+    }
+
+    els.toppingsSection.style.display = 'block';
+els.toppingsList.innerHTML = available.map(top => `
+  <div class="topping-item" data-id="${top.id}">
+    <label>
+      <input type="${top.id === 'no_add' ? 'radio' : 'checkbox'}" name="toppings" data-id="${top.id}" ${top.id === 'no_add' ? 'checked' : ''}>
+      ${top.name} ${top.price > 0 ? `(+${formatPrice(top.price)})` : ''}
+    </label>
+    <span class="topping-weight">${top.weight}</span>
+  </div>
+`).join('');
+  }
+
+  function updateModalPrice() {
+    if (!currentItem) return;
+    
+    let basePrice = currentItem.price;
+    
+    // Если есть выбранный способ приготовления, можем изменить цену
+    // (в данном примере цена одинаковая, но можно добавить логику)
+    
+    const toppingsTotal = selectedToppings.reduce((sum, t) => sum + (t.price || 0), 0);
+    els.modalPrice.textContent = formatPrice(basePrice + toppingsTotal);
+  }
+
+  function updateModalWeight() {
+    if (!currentItem) return;
+
+    const base = parseInt(currentItem.weight?.replace(/\D/g, '') || '0', 10);
+    const added = selectedToppings.reduce((sum, t) => {
+      return sum + parseInt(t.weight?.replace(/\D/g, '') || '0', 10);
+    }, 0);
+
+    els.baseWeight.textContent = base;
+
+    if (added > 0) {
+      els.addedWeight.textContent = ` + ${added}г = ${base + added}г`;
+    } else {
+      els.addedWeight.textContent = '';
+    }
+  }
+
+  // ЕДИНЫЙ обработчик кликов
+  document.addEventListener('click', e => {
+    const t = e.target;
+
+    // Открытие модалки при клике на карточку или кнопку "ДОБАВКИ"
+    if (t.closest('.card') && !t.closest('.add-btn')) {
+      const card = t.closest('.card');
+      const id = Number(card.dataset.id);
+      const item = window.menuData.find(i => i.id === id);
+      if (item) openModal(item);
+    }
+
+    // Кнопка "ДОБАВКИ" - открывает модалку
+    if (t.classList.contains('add-options-btn')) {
+      e.stopPropagation();
+      const card = t.closest('.card');
+      const id = Number(card.dataset.id);
+      const item = window.menuData.find(i => i.id === id);
+      if (item) openModal(item);
+    }
+
+    // Кнопка "В корзину" на карточке
+    if (t.matches('[data-action="add-direct"]')) {
+      e.stopPropagation();
+      const card = t.closest('.card');
+      const id = Number(card.dataset.id);
+      const item = window.menuData.find(i => i.id === id);
+      
+      if (item) {
+        const cart = loadCart();
+        cart.push({
+          ...item,
+          cartId: Date.now() + Math.random(),
+          finalPrice: item.price,
+          toppings: [],
+          preparation: null
+        });
+        
+        saveCart(cart);
+        updateCartBadge();
+        showNotification('Товар добавлен в корзину!');
+      }
+    }
+
+    // Обработка чекбоксов топпингов
+    if (t.type === 'checkbox' || t.type === 'radio') {
+      if (t.closest('.topping-item')) {
+        const id = t.dataset.id;
+        const category = currentItem?.category;
+        const topping = window.toppings[category]?.find(top => top.id === id);
+        
+        if (topping) {
+          // Если выбрано "Без добавок", снимаем все остальные
+          if (id === 'no_add') {
+            document.querySelectorAll('#toppings-list input[type="checkbox"]').forEach(cb => {
+              if (cb.dataset.id !== 'no_add') {
+                cb.checked = false;
+              }
+            });
+            selectedToppings = [];
+          } else {
+            // Снимаем "Без добавок" если выбрали что-то другое
+            const noAddCheckbox = document.querySelector('input[data-id="no_add"]');
+            if (noAddCheckbox) {
+              noAddCheckbox.checked = false;
+            }
+            
+            if (t.type === 'checkbox') {
+              if (t.checked) {
+                selectedToppings.push(topping);
+              } else {
+                selectedToppings = selectedToppings.filter(top => top.id !== id);
+              }
+            } else if (t.type === 'radio') {
+              selectedToppings = t.checked ? [topping] : [];
+            }
+          }
+          
+          updateModalPrice();
+          updateModalWeight();
+        }
+      }
+    }
+
+    // Закрытие модалки при клике на оверлей
+    if (t === els.modal) closeModal();
+
+    // Кнопка "В корзину" в модалке
+    if (t.id === 'modal-add-btn') {
+      if (!currentItem) return;
+
+      const finalPrice = currentItem.price + selectedToppings.reduce((s, t) => s + (t.price || 0), 0);
+
+      const cart = loadCart();
+      cart.push({
+        ...currentItem,
+        cartId: Date.now() + Math.random(),
+        finalPrice,
+        toppings: [...selectedToppings],
+        preparation: selectedPreparation
+      });
+
+      saveCart(cart);
+      updateCartBadge();
+      closeModal();
+      showNotification('Товар добавлен в корзину!');
+    }
+
+    // Кнопка "Закрыть" в модалке (нижняя кнопка)
+    if (t.id === 'modal-close-btn') {
+      closeModal();
+    }
+
+    // Крестик в правом верхнем углу модалки
+    if (t.id === 'modal-close-x') {
+      closeModal();
+    }
+  });
+
+ // Переключение табов с плавной прокруткой
+document.querySelectorAll('.tabs').forEach(tabsContainer => {
+  tabsContainer.addEventListener('click', e => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+
+    // ВАЖНО: Снимаем выделение со ВСЕХ кнопок во ВСЕХ группах
+    document.querySelectorAll('.tab-btn.active').forEach(b => b.classList.remove('active'));
+    
+    // Активируем только нажатую кнопку
+    btn.classList.add('active');
+
+    // Рендер меню
+    const category = btn.dataset.category;
+    renderMenu(category);
+
+    // Плавная прокрутка к началу карточек
+    setTimeout(() => {
+      const gridTop = document.getElementById('menu-grid').getBoundingClientRect().top + window.scrollY;
+      
+      window.scrollTo({
+        top: gridTop - 40,
+        behavior: 'smooth'
+      });
+    }, 50);
+  });
+});
+
+  // Обновляем корзину при возвращении на страницу
+  window.addEventListener('focus', updateCartBadge);
+  window.addEventListener('pageshow', updateCartBadge);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      updateCartBadge();
+    }
+  });
+
+  // Старт
+  renderMenu();
+  updateCartBadge();
+})();
+  </script>
+</body>
+</html>
